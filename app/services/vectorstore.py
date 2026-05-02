@@ -8,7 +8,8 @@ import faiss
 import numpy as np
 
 from app.config import settings
-from app.services.embeddings import get_embedder
+from app.services.embeddings import get_embedder, embed_query
+from app.utils.logger import logger
 
 
 @dataclass
@@ -48,6 +49,7 @@ class VectorStore:
             )
         """)
         self._conn.commit()
+        logger.info(f"Metadata database initialized at {self.db_path}")
 
     def _load_index(self):
         if self.index_path.exists():
@@ -80,6 +82,7 @@ class VectorStore:
 
         self._conn.commit()
         self._save_index()
+        logger.info(f"Vector store: Added {len(docs)} documents to '{self.index_name}'")
 
     def similarity_search(self, query_embedding: list[float], k: int = 5) -> list[tuple[Document, float]]:
         if self._index.ntotal == 0:
@@ -103,3 +106,8 @@ class VectorStore:
 
 
 vectorstore = VectorStore()
+
+def get_retrieved_docs(query: str) -> list[Document]:
+    query_embedding = embed_query(query)
+    results = vectorstore.similarity_search(query_embedding, k=settings.top_k_results)
+    return [doc for doc, _ in results]
