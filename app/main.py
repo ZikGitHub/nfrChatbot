@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional
 import asyncio
@@ -144,6 +145,11 @@ async def stats():
         "chunk_size": settings.chunk_size,
         "chunk_overlap": settings.chunk_overlap,
     }
+
+
+# Mount static files (Frontend)
+# This should be after all API routes
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
 
 if __name__ == "__main__":
